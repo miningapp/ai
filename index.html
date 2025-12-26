@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="https://s3.iimg.su/s/15/g93nLImxOAjVNVrV2WfFd0cOJCi98W0g68N3B2CK.png">
+   <style>
+    :root{
+      --bg:#0a0a0f;
+      --card:#12121c;
+      --muted:#9a7aff;
+      --text:#f0e6ff;
+      --accent:#a855f7;
+      --accent-2:#8b5cf6;
+      --danger:#ff5555;
+      --shadow:0 10px 30px rgba(0,0,0,.5);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 800px at 80% -10%, rgba(168,85,247,.15), transparent),
+                  radial-gradient(900px 700px at -20% 110%, rgba(139,92,246,.12), transparent),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex; flex-direction:column;
+      position: relative;
+      overflow-x: hidden;
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(10,10,15,.8);
+      border-bottom:1px solid rgba(168,85,247,.1);
+    }
+    .wrap{ max-width:1100px; margin:0 auto; padding:16px; }
+    .topbar{
+      display:flex;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+    .topbar-actions{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px; cursor:pointer; }
+    .brand svg{ width:24px; height:24px; }
+    .pill{
+      font-size:12px; color:#0a0a0f; background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      padding:6px 10px; border-radius:999px; font-weight:700;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(168,85,247,.4);
+    }
+    .avatar{ width:38px; height:38px; border-radius:50%; overflow:hidden; border:2px solid rgba(168,85,247,.2); display:grid; place-items:center; background:#0f0f15; }
+    .avatar img{ width:100%; height:100%; object-fit:cover; }
+    .name{ font-weight:600; }
+    .profile-trigger{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background: rgba(168,85,247,.08);
+      border:1px solid rgba(168,85,247,.2);
+      border-radius:999px;
+      padding:4px 12px 4px 4px;
+      cursor:pointer;
+      color:inherit;
+      font:inherit;
+      transition:all 0.2s ease;
+    }
+    .profile-trigger:hover{
+      border-color:var(--accent);
+      background:rgba(168,85,247,.15);
+    }
+    .btn{ border:0; border-radius:12px; padding:10px 14px; color:#0a0a0f; background:var(--accent); font-weight:700; cursor:pointer; box-shadow:var(--shadow); transition:all 0.2s ease; }
+    .btn:hover{ transform:translateY(-2px); box-shadow:0 5px 15px rgba(168,85,247,.3); }
+    .btn.secondary{ background:#1a1a2a; color:var(--text); border:1px solid rgba(168,85,247,.15); }
+    .btn.danger{ background:var(--danger); color:white; }
+    .btn.ghost{ background:transparent; color:var(--text); border:1px solid rgba(168,85,247,.2); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    main{ flex:1; }
+    .grid{ display:grid; grid-template-columns: 1.1fr .9fr; gap:20px; }
+    @media (max-width: 900px){ .grid{ grid-template-columns:1fr; } }
+
+    .card{ background: linear-gradient(180deg, rgba(168,85,247,.05), rgba(168,85,247,.02));
+           border:1px solid rgba(168,85,247,.15);
+           border-radius: var(--radius);
+           padding:18px; box-shadow:var(--shadow);
+    }
+    .sub{ color:var(--muted); font-size:13px; }
+
+    .hero{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .balance{
+      font-size:44px; font-weight:800; letter-spacing:.5px; line-height:1.1;
+      background: linear-gradient(180deg, #fff, #c4b5fd); -webkit-background-clip:text; color:transparent;
+      position: relative;
+    }
+    .balance-symbol {
+      font-size: 20px;
+      vertical-align: super;
+      margin-right: 2px;
+    }
+    .statRow{ display:flex; gap:14px; flex-wrap:wrap; margin-top:8px; }
+    .chip{ padding:8px 10px; border-radius:12px; border:1px solid rgba(168,85,247,.2); background:rgba(168,85,247,.05); font-size:13px; }
+
+    .settings{ display:flex; flex-direction:column; gap:12px; }
+    .field{ display:flex; flex-direction:column; gap:6px; }
+    .field label{ font-size:13px; color:var(--muted); }
+    .input, select{ background:#0f0f15; color:var(--text); border:1px solid rgba(168,85,247,.2); border-radius:12px; padding:10px 12px; outline:none; transition:border 0.2s ease; }
+    .input:focus, select:focus{ border-color:var(--accent); }
+
+    .row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .footer{ text-align:center; font-size:12px; color:var(--muted); padding:20px 12px 40px; }
+
+    .badge-demo{ position:fixed; left:12px; bottom:12px; background:rgba(168,85,247,.1); border:1px dashed rgba(168,85,247,.4); color:var(--text); padding:6px 10px; border-radius:12px; font-size:12px; backdrop-filter:blur(6px); }
+
+    dialog{ border:1px solid rgba(168,85,247,.2); border-radius:16px; background:#0f0f15; color:var(--text); padding:0; box-shadow:var(--shadow); width:min(520px, 92vw); }
+    dialog::backdrop{ background:rgba(0,0,0,.7); backdrop-filter: blur(4px); }
+    .modalHead{ padding:16px 18px; border-bottom:1px solid rgba(168,85,247,.2); display:flex; align-items:center; justify-content:space-between; }
+    .modalBody{ padding:18px; display:flex; flex-direction:column; gap:12px; }
+
+    .notice{ font-size:13px; color:var(--muted); background:rgba(168,85,247,.08); border:1px solid rgba(168,85,247,.15); padding:10px; border-radius:12px; }
+
+    .progress{ height:10px; background:#0f0f15; border-radius:999px; border:1px solid rgba(168,85,247,.2); overflow:hidden; }
+    .progress > div{ height:100%; width:0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .6s ease; }
+    
+    .payment-btn {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      border: none;
+      color: #0a0a0f;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: bold;
+      width: 100%;
+      margin-top: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+    }
+    .payment-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(168,85,247,.4);
+    }
+    
+    .error-notice {
+      color: var(--danger);
+      background: rgba(255,85,85,.1);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* Auth Styles */
+    .auth-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .auth-card {
+      background: linear-gradient(180deg, rgba(168,85,247,.05), rgba(168,85,247,.02));
+      border: 1px solid rgba(168,85,247,.15);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 420px;
+    }
+    
+    .auth-title {
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .auth-switch {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+    }
+    
+    .auth-switch a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .auth-switch a:hover {
+      text-decoration: underline;
+    }
+    
+    .terms {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 16px;
+      text-align: center;
+    }
+    
+    /* Language Selector */
+    .lang-selector {
+      position: relative;
+      display: inline-block;
+    }
+    
+    .lang-btn {
+      background: rgba(168,85,247,.1);
+      border: 1px solid rgba(168,85,247,.2);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+    
+    .lang-btn:hover {
+      background: rgba(168,85,247,.15);
+    }
+    
+    .lang-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--card);
+      border: 1px solid rgba(168,85,247,.2);
+      border-radius: 8px;
+      padding: 8px 0;
+      min-width: 120px;
+      z-index: 100;
+      display: none;
+    }
+    
+    .lang-dropdown.show {
+      display: block;
+    }
+    
+    .lang-option {
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s ease;
+    }
+    
+    .lang-option:hover {
+      background: rgba(168,85,247,.1);
+    }
+    
+    .lang-flag {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* Новые стили для модального окна подписки */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 16px 0;
+    }
+    
+    @media (max-width: 768px) {
+      .plan-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .plan-card {
+      background: linear-gradient(180deg, rgba(168,85,247,.05), rgba(168,85,247,.02));
+      border: 1px solid rgba(168,85,247,.15);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    
+    .plan-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+    }
+    
+    .plan-card.basic {
+      border-color: #a855f7;
+    }
+    
+    .plan-card.pro {
+      border-color: #8b5cf6;
+    }
+    
+    .plan-card.vip {
+      border-color: #c084fc;
+    }
+    
+    .plan-name {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    
+    .plan-price {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, #fff, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .plan-features {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    
+    .plan-features li {
+      margin-bottom: 6px;
+      list-style-type: none;
+      position: relative;
+      padding-left: 16px;
+    }
+    
+    .plan-features li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--accent-2);
+    }
+    
+    .subscribe-btn {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      border: none;
+      color: #0a0a0f;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      width: 100%;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+    }
+    .subscribe-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(168,85,247,.4);
+    }
+
+    /* Новые стили для вкладок */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(168,85,247,.08);
+      border: 1px solid rgba(168,85,247,.15);
+    }
+
+    .header-tabs{
+      flex: 1;
+      justify-content: center;
+      margin: 0 16px;
+      flex-wrap: wrap;
+    }
+    
+    .tab {
+      padding: 8px 18px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .tab:hover{
+      color: var(--text);
+    }
+    
+    .tab.active {
+      color: #0a0a0f;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 5px 15px rgba(168,85,247,.3);
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    /* Стили для таблицы майнеров */
+    .miners-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 900px){
+      .topbar{
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-tabs{
+        width: 100%;
+        margin: 8px 0 0;
+        justify-content: flex-start;
+      }
+      .topbar-actions{
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+    
+    .miners-table th,
+    .miners-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(168,85,247,.1);
+    }
+    
+    .miners-table th {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    
+    .miners-table tr:hover {
+      background: rgba(168,85,247,.05);
+    }
+    
+    .rank {
+      font-weight: bold;
+      color: var(--accent);
+    }
+    
+    /* Стили для энергии */
+    .energy-bar {
+      height: 20px;
+      background: #0f0f15;
+      border-radius: 10px;
+      border: 1px solid rgba(168,85,247,.2);
+      overflow: hidden;
+      margin: 10px 0;
+      position: relative;
+    }
+    
+    .energy-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.5s ease;
+    }
+    
+    .energy-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 12px;
+      font-weight: bold;
+      color: #0a0a0f;
+    }
+    
+    /* Стили для бонуса */
+    .bonus-notice {
+      background: linear-gradient(135deg, rgba(168,85,247,.1), rgba(139,92,246,.1));
+      border: 1px solid rgba(168,85,247,.3);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    
+    .bonus-title {
+      color: var(--accent);
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    
+    /* Стили для выбора монет */
+    .coins-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    
+    .coin-card {
+      background: rgba(168,85,247,.05);
+      border: 1px solid rgba(168,85,247,.2);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .coin-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    
+    .coin-card.locked {
+      opacity: 0.5;
+      position: relative;
+    }
+    
+    .coin-card.locked:after {
+      content: "🔒";
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 16px;
+    }
+    
+    .coin-card.active {
+      border-color: var(--accent);
+      background: rgba(168,85,247,.1);
+    }
+
+    /* Стили для выдвижной панели */
+    .side-panel {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      width: 360px;
+      max-width: 90vw;
+      height: 100vh;
+      background: linear-gradient(180deg, rgba(10,10,15,0.95), rgba(18,18,28,0.95));
+      backdrop-filter: blur(10px);
+      border-left: 1px solid rgba(168,85,247,.2);
+      z-index: 1000;
+      transition: right 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+    }
+    
+    .side-panel.open {
+      right: 0;
+    }
+    
+    .panel-header {
+      padding: 20px;
+      border-bottom: 1px solid rgba(168,85,247,.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .panel-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--accent);
+    }
+    
+    .close-panel {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background 0.2s ease;
+    }
+    
+    .close-panel:hover {
+      background: rgba(168,85,247,.1);
+    }
+    
+    .panel-tabs {
+      display: flex;
+      border-bottom: 1px solid rgba(168,85,247,.2);
+    }
+    
+    .panel-tab {
+      flex: 1;
+      padding: 12px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+    
+    .panel-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    
+    .panel-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    
+    .panel-section {
+      margin-bottom: 24px;
+    }
+    
+    .panel-section h3 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      font-size: 16px;
+      color: var(--accent);
+    }
+    
+    .messages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .message-item {
+      padding: 12px;
+      background: rgba(168,85,247,.05);
+      border: 1px solid rgba(168,85,247,.1);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .message-item:hover {
+      background: rgba(168,85,247,.1);
+      transform: translateX(2px);
+    }
+    
+    .message-title {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    
+    .message-preview {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .message-time {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+      margin-top: 4px;
+    }
+    
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(2px);
+      z-index: 999;
+      display: none;
+    }
+    
+    .overlay.show {
+      display: block;
+    }
+    
+    /* Стили для QR-кода */
+    .qr-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    
+    .qr-code {
+      width: 150px;
+      height: 150px;
+      background: white;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .qr-code canvas {
+      border-radius: 4px;
+    }
+    
+    .qr-instructions {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      max-width: 200px;
+    }
+    
+    /* Стили для ограничения энергии */
+    .energy-limit-notice {
+      background: linear-gradient(135deg, rgba(255,85,85,0.1), rgba(255,0,0,0.1));
+      border: 1px solid rgba(255,85,85,0.3);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    
+    .energy-limit-notice .bonus-title {
+      color: var(--danger);
+    }
+    
+    /* Стили для кнопки Support */
+    .support-btn {
+      background: rgba(168,85,247,.1);
+      border: 1px solid rgba(168,85,247,.2);
+      color: var(--accent);
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      margin-top: 12px;
+    }
+    
+    .support-btn:hover {
+      background: rgba(168,85,247,.2);
+      transform: translateY(-1px);
+    }
+    
+    /* Новые стили для AI Mining Session */
+    .ai-mining-container {
+      background: rgba(168,85,247,.05);
+      border: 1px solid rgba(168,85,247,.2);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    
+    .ai-mining-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    
+    .ai-mining-icon {
+      font-size: 20px;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
+    
+    .ai-mining-title {
+      font-weight: bold;
+      color: var(--accent);
+    }
+    
+    .ai-mining-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    
+    .ai-stat {
+      background: rgba(168,85,247,.08);
+      border: 1px solid rgba(168,85,247,.15);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+    }
+    
+    .ai-stat-label {
+      color: var(--muted);
+      font-size: 10px;
+    }
+    
+    .ai-stat-value {
+      font-weight: bold;
+      color: var(--accent);
+    }
+    
+    .ai-mining-log {
+      background: rgba(0,0,0,.3);
+      border: 1px solid rgba(168,85,247,.1);
+      border-radius: 8px;
+      padding: 10px;
+      height: 100px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+    
+    .log-entry {
+      margin-bottom: 4px;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .log-time {
+      color: var(--muted);
+    }
+    
+    .log-info {
+      color: var(--accent);
+    }
+    
+    .log-warning {
+      color: #ffaa00;
+    }
+    
+    .log-error {
+      color: var(--danger);
+    }
+    
+    .log-success {
+      color: #a855f7;
+    }
+    
+    .ai-mining-controls {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .ai-control-btn {
+      flex: 1;
+      background: rgba(168,85,247,.1);
+      border: 1px solid rgba(168,85,247,.2);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .ai-control-btn:hover {
+      background: rgba(168,85,247,.2);
+    }
+    
+    .ai-control-btn.primary {
+      background: var(--accent);
+      color: #0a0a0f;
+      font-weight: bold;
+    }
+    
+    .hash-visualization {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin-top: 8px;
+    }
+    
+    .hash-bit {
+      width: 4px;
+      height: 4px;
+      background: rgba(168,85,247,.3);
+      border-radius: 1px;
+      animation: hashFlash 0.5s infinite alternate;
+    }
+    
+    @keyframes hashFlash {
+      from { opacity: 0.3; }
+      to { opacity: 1; }
+    }
+    
+    .mining-algorithm {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+    
+    /* Карусель изображений */
+    .image-carousel {
+      margin-top: 20px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(168,85,247,.2);
+      height: 200px;
+      position: relative;
+      cursor: pointer;
+    }
+    
+    .carousel-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.5s ease;
+    }
+    
+    .carousel-controls {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .carousel-dot.active {
+      background: var(--accent);
+      transform: scale(1.2);
+    }
+    
+    /* Стили для модального окна бонуса */
+    .bonus-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(180deg, rgba(168,85,247,.1), rgba(139,92,246,.05));
+      border: 1px solid rgba(168,85,247,.3);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+      z-index: 1001;
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      backdrop-filter: blur(10px);
+    }
+    
+    .bonus-modal h2 {
+      color: var(--accent);
+      margin-bottom: 16px;
+      font-size: 24px;
+    }
+    
+    .bonus-modal p {
+      color: var(--text);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    
+    .bonus-modal .btn {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #0a0a0f;
+      font-weight: bold;
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+    }
+    
+    .bonus-modal .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(168,85,247,.4);
+    }
+    
+    /* Стили для вкладки Мои Фермы */
+    .farms-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 16px;
+    }
+    
+    @media (max-width: 768px) {
+      .farms-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .farm-card {
+      background: linear-gradient(180deg, rgba(168,85,247,.05), rgba(168,85,247,.02));
+      border: 1px solid rgba(168,85,247,.15);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .farm-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+    }
+    
+    .farm-card.locked {
+      opacity: 0.5;
+      position: relative;
+    }
+    
+    .farm-card.locked:after {
+      content: "🔒";
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 24px;
+    }
+    
+    .farm-image-container {
+      width: 100%;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: rgba(168,85,247,.05);
+    }
+    
+    .farm-image {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    
+    .farm-name {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    
+    .farm-price {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, #fff, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .farm-features {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      text-align: left;
+      flex-grow: 1;
+    }
+    
+    .farm-features li {
+      margin-bottom: 6px;
+      list-style-type: none;
+      position: relative;
+      padding-left: 16px;
+    }
+    
+    .farm-features li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--accent-2);
+    }
+    
+    .farm-btn {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      border: none;
+      color: #0a0a0f;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      width: 100%;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+    }
+    
+    .farm-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(168,85,247,.4);
+    }
+    
+    .farm-btn.locked {
+      background: rgba(168,85,247,.1);
+      color: var(--text);
+    }
+    
+    .energy-btn {
+      background: rgba(168,85,247,.1);
+      border: 1px solid rgba(168,85,247,.2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 8px;
+      width: 100%;
+    }
+    
+    .energy-btn:hover {
+      background: rgba(168,85,247,.2);
+      transform: translateY(-1px);
+    }
+    
+    /* Кнопка сбора монет */
+    .collect-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+      width: 100%;
+      margin-top: 12px;
+      font-size: 16px;
+    }
+    
+    .collect-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(16,185,129,.4);
+    }
+    
+    .collect-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    /* Стили для отображения USDT */
+    .usdt-balance {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    
+    /* Стили для иконок */
+    .icon {
+      width: 20px;
+      height: 20px;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    
+    .icon-sm {
+      width: 16px;
+      height: 16px;
+    }
+    
+    .icon-lg {
+      width: 24px;
+      height: 24px;
+    }
+    
+    .icon-xl {
+      width: 32px;
+      height: 32px;
+    }
+    
+    .withdraw-balance {
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    
+    /* Стили для логотипов монет */
+    .coin-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: rgba(168,85,247,.1);
+      border: 1px solid rgba(168,85,247,.2);
+    }
+    
+    .coin-logo.fallback {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0a0a0f;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    
+    @media (max-width: 768px) {
+      .image-carousel {
+        height: 150px;
+      }
+      .farm-image-container {
+        height: 150px;
+      }
+    }
+    .menu-toggle {
+      display: none;
+      background: rgba(168,85,247,.15);
+      border: 1px solid rgba(168,85,247,.3);
+      border-radius: 12px;
+      padding: 6px;
+      color: var(--accent);
+      cursor: pointer;
+      transition: all .25s ease;
+    }
+    .menu-toggle:hover {
+      background: rgba(168,85,247,.3);
+      transform: scale(1.05);
+    }
+
+    /* боковая панель */
+    .side-menu {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 280px;
+      height: 100%;
+      background: rgba(10,10,15,0.97);
+      border-left: 1px solid rgba(168,85,247,.2);
+      box-shadow: -5px 0 25px rgba(0,0,0,.6);
+      transition: right .3s ease;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+      border-radius: 16px 0 0 16px;
+    }
+    .side-menu.open {
+      right: 0;
+    }
+    .side-menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1px solid rgba(168,85,247,.2);
+    }
+    .side-menu-header h3 {
+      color: var(--accent);
+      margin: 0;
+    }
+    .close-menu {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 26px;
+      cursor: pointer;
+      transition: color .2s ease;
+    }
+    .close-menu:hover {
+      color: var(--accent);
+    }
+    .side-menu-links {
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 10px;
+    }
+    .side-menu-links .tab {
+      background: rgba(168,85,247,.1);
+      border: 1px solid rgba(168,85,247,.2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all .25s ease;
+    }
+    .side-menu-links .tab:hover {
+      background: rgba(168,85,247,.25);
+      color: var(--accent);
+      transform: translateX(5px);
+    }
+
+    /* адаптив */
+    @media (max-width: 900px){
+      .menu-toggle {
+        display: block;
+      }
+      .brand, .header-tabs {
+        display: none !important;
+      }
+      .wrap.topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .topbar-actions {
+        flex: 1;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between; /* разделяет элементы */
+      flex-wrap: wrap;
+    }
+
+    /* Сделаем визуально: слева баланс, кнопка вывода, профиль; справа — меню */
+    .topbar-actions > *:not(.menu-toggle) {
+      order: 2; /* все эти элементы пойдут первыми */
+    }
+
+    .menu-toggle {
+      order: 1; /* кнопка будет в конце (справа) */
+      margin-right: auto; /* прижмёт кнопку к правому краю */
+      background: rgba(168,85,247,.15);
+      border: 1px solid rgba(168,85,247,.3);
+      border-radius: 10px;
+      padding: 6px;
+      color: var(--accent);
+      cursor: pointer;
+      transition: all .25s ease;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(168,85,247,.3);
+      transform: scale(1.05);
+    }
+    /* Попап при сборе монет */
+    .collect-popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10,10,15,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      animation: fadeIn 0.3s ease;
+      backdrop-filter: blur(5px);
+    }
+
+    .collect-popup-content {
+      background: linear-gradient(180deg, rgba(168,85,247,.2), rgba(139,92,246,.1));
+      border: 1px solid rgba(168,85,247,.4);
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(168,85,247,.4);
+      padding: 40px 30px;
+      text-align: center;
+      color: var(--text);
+      transform: scale(0.8);
+      animation: popupScale 0.4s ease forwards;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Анимация сияния */
+    .collect-popup-content::before {
+      content: "";
+      position: absolute;
+      top: -100%;
+      left: -100%;
+      width: 300%;
+      height: 300%;
+      background: radial-gradient(circle at center, rgba(168,85,247,.2), transparent 70%);
+      animation: shimmer 2s linear infinite;
+      z-index: 0;
+    }
+
+    .collect-popup-content h2 {
+      color: #a855f7;
+      font-size: 32px;
+      margin: 10px 0;
+      animation: textPulse 1.5s infinite ease-in-out;
+    }
+
+    .collect-popup-content p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .coin-animation {
+      font-size: 40px;
+      animation: coinJump 1s ease infinite;
+      position: relative;
+    }
+
+    .collect-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .collect-actions .withdraw-call {
+      background: linear-gradient(135deg, rgba(255,255,255,.1), rgba(168,85,247,.3));
+      border: 1px solid rgba(168,85,247,.4);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 12px 18px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .collect-actions .withdraw-call.disabled,
+    .collect-actions .withdraw-call:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .collect-actions .withdraw-call:not(:disabled):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(168,85,247,.4);
+    }
+
+    .collect-actions .withdraw-call .withdraw-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      text-align: left;
+    }
+
+    .collect-actions .withdraw-call strong {
+      font-size: 18px;
+      letter-spacing: .5px;
+    }
+
+    .collect-actions .withdraw-call .withdraw-arrow {
+      font-size: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes popupScale {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes shimmer {
+      0% { transform: translate(0,0); }
+      100% { transform: translate(33%,33%); }
+    }
+
+    .subscription-prompt {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,.85);
+      backdrop-filter: blur(6px);
+      z-index: 2100;
+      padding: 18px;
+    }
+
+    .subscription-prompt[data-show="true"] {
+      display: flex;
+    }
+
+    .subscription-card {
+      background: linear-gradient(180deg, rgba(18,18,28,.95), rgba(18,18,28,.8));
+      border-radius: 18px;
+      border: 1px solid rgba(168,85,247,.4);
+      padding: 28px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0,0,0,.55);
+      position: relative;
+    }
+
+    .subscription-card h3 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .subscription-card p {
+      color: var(--muted);
+      margin: 12px 0 20px;
+      font-size: 14px;
+    }
+
+    .subscription-card strong {
+      display: block;
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+
+    .subscription-card .close-popup {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .payment-portal {
+      margin-top: 18px;
+      border-radius: 20px;
+      padding: 24px;
+      background: linear-gradient(180deg, rgba(18,18,28,.9), rgba(13,13,21,.95));
+      border: 1px solid rgba(168,85,247,.2);
+      box-shadow: 0 20px 45px rgba(0,0,0,.55);
+    }
+
+    .payment-portal .portal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .payment-portal .portal-header h3 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 1px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .payment-portal .portal-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .payment-portal .portal-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .payment-portal .portal-pill {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(168,85,247,.3);
+      background: rgba(168,85,247,.05);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+
+    .payment-portal .portal-pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0a0a0f;
+      border-color: transparent;
+      box-shadow: 0 15px 35px rgba(168,85,247,.35);
+    }
+
+    .payment-portal .portal-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(168,85,247,.25);
+      background: #0a0a0f;
+    }
+
+    .payment-portal iframe {
+      width: 100%;
+      height: 560px;
+      border: none;
+      display: block;
+      background: #0a0a0f;
+    }
+
+    @media (max-width: 900px) {
+      .payment-portal iframe {
+        height: 420px;
+      }
+    }
+
+    @keyframes textPulse {
+      0%,100% { text-shadow: 0 0 10px rgba(168,85,247,.6); }
+      50% { text-shadow: 0 0 20px rgba(168,85,247,1); }
+    }
+
+    @keyframes coinJump {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px) scale(1.1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+
+  </style>
+</head>
+
+<script src="./main.js"></script>
+<body>
+  <!-- Overlay для закрытия панели -->
+  <div class="overlay" id="panelOverlay"></div>
+
+  <!-- Выдвижная панель -->
+  <div class="side-panel" id="sidePanel">
+    <div class="panel-header">
+      <div class="panel-title">Profile</div>
+      <button class="close-panel" id="closePanel">×</button>
+    </div>
+    
+    <div class="panel-tabs">
+      <button class="panel-tab active" data-panel="settings">Settings</button>
+      <button class="panel-tab" data-panel="support">Notifications</button>
+    </div>
+    
+    <div class="panel-content">
+      <!-- Вкладка настроек -->
+      <div class="panel-section" id="settingsPanel">
+        <h3>Profile</h3>
+        <div class="field">
+          <label for="nameInput">Name</label>
+          <input id="nameInput" class="input" placeholder="Your name" />
+        </div>
+        
+       <!-- <div class="field">
+          <label for="walletAddress">Crypto Wallet Address</label>
+          <input id="walletAddress" class="input" placeholder="Your wallet address" />
+        </div> -->
+        
+        <div class="field">
+          <label for="promoCode">Promo Code</label>
+          <input id="promoCode" class="input" placeholder="Enter promo code" />
+          <button class="connect-wallet btn" id="applyPromo" style="margin-top: 8px;">Crypto Wallet Connect</button>
+        </div>
+        
+        <h3>Bonuses</h3>
+        <a href="https://t.me/Gomining_help" class="support-btn" target="_blank" style="text-align: center;">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
+          Support
+        </a>
+        
+        <div style="margin-top: 12px; padding: 12px; background: rgba(168,85,247,.05); border-radius: 8px;">
+          <h4 style="margin: 0 0 8px 0; color: var(--accent);">Current Plan</h4>
+          <button class="farm-btn locked">Free Plan</button>
+          <p style="margin: 0; font-size: 12px; color: var(--muted);">
+            • Mining rate: 0.5-1.5 USDT/min<br>
+            • Energy limit: 70 USDT<br>
+            • Withdraw from 100$
+          </p>
+        </div>
+        
+        <!-- Language Selector moved here -->
+        <div class="field">
+          <label>Language</label>
+          <div class="lang-selector">
+            <button class="lang-btn" id="langBtnPanel">
+              <img src="https://flagcdn.com/w20/gb.png" class="lang-flag" id="currentFlagPanel">
+              <span id="currentLangPanel">English</span>
+            </button>
+            <div class="lang-dropdown" id="langDropdownPanel">
+              <div class="lang-option" data-lang="en" data-flag="gb">
+                <img src="https://flagcdn.com/w20/gb.png" class="lang-flag"> English
+              </div>
+              <div class="lang-option" data-lang="fr" data-flag="fr">
+                <img src="https://flagcdn.com/w20/fr.png" class="lang-flag"> Français
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <button class="connect-wallet btn" id="saveProfile" style="width: 100%; margin-top: 12px;">Save</button>
+      </div>
+      
+      <!-- Вкладка сообщений -->
+      <div class="panel-section" id="messagesPanel" style="display: none;">
+        <h3>Messages</h3>
+        <div class="messages-list" id="messagesList">
+          <!-- Сообщения будут добавлены через JavaScript -->
+        </div>
+      </div>
+      
+      <!-- Вкладка Support -->
+      <div class="panel-section" id="supportPanel" style="display: none;">
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/>
+          </svg>
+          Support
+        </h3>
+        <p style="font-size: 14px; color: var(--muted); margin-bottom: 16px;">
+          Need help? Contact our support team for assistance with your account, mining, or any other questions.
+        </p>
+        
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <a href="https://t.me/Gomining_help" class="support-btn" target="_blank">
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.78 5.42-.9 6.8-.06.67-.36.9-.89.56-2.45-1.83-3.57-2.98-5.79-4.78-.51-.41-.87-.62-.83-.98.03-.27.46-.28.74-.21 1.17.39 3.92 2.45 4.37 2.7.15.1.28.05.38-.08.37-.47 1.34-2.21 1.8-2.97.14-.23.27-.21.46-.13.19.09 2.38 1.42 2.78 1.67.41.25.7.37.8.58.1.21.05.63-.15.98z"/>
+            </svg>
+            Telegram Support
+          </a>
+          
+          <a href="mailto:support@gomining.com" class="support-btn">
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+            Email Support
+          </a>
+          
+          <a href="https://g0mimng-info.netlify.app/" class="support-btn" target="_blank">
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
+            </svg>
+            Help Center
+          </a>
+        </div>
+        
+        <div style="margin-top: 20px; padding: 12px; background: rgba(168,85,247,.05); border-radius: 8px;">
+          <h4 style="margin: 0 0 8px 0; color: var(--accent);">Support Hours</h4>
+          <p style="margin: 0; font-size: 12px; color: var(--muted);">
+            • Monday-Friday: 9:00-18:00 (UTC)<br>
+            • Saturday: 10:00-16:00 (UTC)<br>
+            • Emergency support: 24/7 for VIP users
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Registration Form (initially shown) -->
+  <div id="authScreen" class="auth-container">
+    <div class="auth-card">
+      <h1 class="auth-title" id="authTitle">Create Account</h1>
+      
+      <form id="registerForm">
+        <div class="field">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" class="input" type="email" placeholder="your@email.com" required />
+        </div>
+        
+        <div class="field">
+          <label for="regPassword">Password</label>
+          <input id="regPassword" class="input" type="password" placeholder="••••••••" minlength="8" required />
+        </div>
+        
+        <div class="field">
+          <label for="regConfirm">Confirm Password</label>
+          <input id="regConfirm" class="input" type="password" placeholder="••••••••" required />
+        </div>
+        
+        <div class="field">
+          <label for="regUsername">Username</label>
+          <input id="regUsername" class="input" placeholder="miner123" required />
+        </div>
+        
+        <div class="field" style="margin-top: 8px;">
+          <label>
+            <input type="checkbox" id="regTerms" required />
+            <span style="font-size: 13px;">I agree to the <a href="#" style="color: var(--accent);">Terms of Service</a> and <a href="#" style="color: var(--accent);">Privacy Policy</a></span>
+          </label>
+        </div>
+        
+        <button type="submit" class="connect-wallet btn" style="width: 100%; margin-top: 12px;">Register</button>
+      </form>
+      
+      <div class="auth-switch">
+        Already have an account? <a href="#" id="switchToLogin">Sign In</a>
+      </div>
+      
+      <div class="terms">
+        GoMining. Registration
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App (initially hidden) -->
+  <div id="appScreen" style="display: none;">
+    <header>
+      <div class="wrap topbar">
+        <!-- Кнопка меню (только на телефонах) -->
+
+        <!-- Основной контент хедера -->
+        <div class="brand" id="goToDashboard">
+          <img src="https://s3.iimg.su/s/30/gCTlz1Ox8bLLZuE0PKAuzR2TkzIWIhB8r869DegB.png"
+               alt="GoMining Logo"
+               style="height:32px;width:auto;margin-right:8px;">
+        </div>
+
+        <nav class="tabs header-tabs" id="mainNav">
+          <button class="tab active" data-tab="dashboard">Dashboard</button>
+          <!-- <button class="tab" data-tab="miners">Top Miners</button> -->
+          <button class="tab" data-tab="coins">Coins</button>
+          <button class="tab" data-tab="farms">My Farms</button> 
+          <!--<button class="tab" data-tab="subscribe">Subscribe</button> -->
+        </nav>
+
+        <div class="row topbar-actions">
+          <button class="menu-toggle" id="menuToggle">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+              <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+            </svg>
+          </button>
+          <div class="withdraw-balance" id="withdrawBalance">$1653.23</div>
+          <button class="connect-wallet btn" id="withdrawBtn">Withdraw</button>
+          <button class="profile-trigger" id="profileTrigger" type="button">
+            <div class="avatar" id="avatar">
+              <svg class="icon-xl" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4
+            1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8
+            1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+              </svg>
+            </div>
+            <div class="name" id="displayName">Miner</div>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="side-menu" id="sideMenu">
+      <div class="side-menu-header">
+        <h3>Menu</h3>
+        <button class="close-menu" id="closeMenu">&times;</button>
+      </div>
+      <nav class="side-menu-links">
+        <button class="tab" data-tab="dashboard">Dashboard</button>
+        <!-- <button class="tab" data-tab="miners">Top Miners</button> -->
+        <button class="tab" data-tab="coins">Coins</button>
+        <button class="tab" data-tab="farms">My Farms</button>
+        <!-- <button class="tab" data-tab="subscribe">Subscribe</button> -->
+      </nav>
+    </div>
+
+    <main class="wrap">
+      <!-- Контент вкладки Dashboard -->
+      <div class="tab-content active" id="dashboardTab">
+        <div class="grid">
+          <section class="card">
+            <div class="hero">
+              <div>
+                <div class="sub" data-i18n="current_balance">Current balance</div>
+                <div class="balance" id="balance">
+                  <span class="balance-symbol">$</span>1653.23
+                </div>
+                <div class="usdt-balance" id="usdtBalance">1653.23 USDT</div>
+                <div class="statRow">
+                  <div class="chip"><span class="sub" data-i18n="rate">Rate:</span> <b id="rateLabel">1653.23 USDT/min</b></div>
+                  <div class="chip"><span class="sub" data-i18n="status">Status:</span> <b id="status">Running</b></div>
+                  <div class="chip"><span class="sub" data-i18n="session">Session:</span> <b id="sessionTime">00:00:00</b></div>
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn ghost" id="toggleMining" data-i18n="pause">
+                  <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                  </svg>
+                  Pause
+                </button>
+                <button class="btn secondary" id="rerollRate" disabled data-i18n="reroll_rate">Reroll rate</button>
+              </div>
+            </div>
+            
+            <!-- Бонус за пополнение -->
+            <div class="bonus-notice" id="bonusNotice" style="display: none;">
+              <div class="bonus-title">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+                Bonus Active!
+              </div>
+              <div class="sub">+15% hashrate for <span id="bonusTime">24 hours</span></div>
+            </div>
+            
+            <!-- Ограничение энергии -->
+            <div class="energy-limit-notice" id="energyLimitNotice" style="display: none;">
+              <div class="bonus-title">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                Free Energy Limit Reached
+              </div>
+              <div class="sub">Free mining is limited to 70 USDT. Purchase a plan to continue mining!</div>
+              <button class="payment-btn" id="buyPlanBtn">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+                Buy Basic Plan ($19.99)
+              </button>
+            </div>
+            
+            <!-- Энергия -->
+            <div>
+              <div class="sub">Energy: <span id="energyText">100%</span></div>
+              <div class="energy-bar">
+                <div class="energy-fill" id="energyFill" style="width: 100%"></div>
+                <div class="energy-text" id="energyPercent">100%</div>
+              </div>
+              <div class="sub" id="energyNotice">Free energy recharges slowly. Get the PRO plan to get unlimited energy!</div>
+            </div>
+            
+            <!-- Кнопка сбора монет -->
+            <div class="connect-wallet collect-actions">
+              <button class="connect-wallet collect-btn" id="collectCoins" disabled>
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+                </svg>
+                Collect Coins (1653.23 USDT)
+              </button>
+              <button class="connect-wallet btn conect-wallet">Connect Wallet</button>
+                <div class="withdraw-text">
+                  <span id="collectWithdrawHint">Cash out now</span>
+                  <strong id="collectWithdrawAmount">$1653.23</strong>
+                </div>
+                <span class="withdraw-arrow">→</span>
+              </button>
+            </div>
+            <!-- Анимированный попап при сборе монет -->
+            <div id="collectPopup" class="collect-popup" style="display:none;">
+              <div class="collect-popup-content">
+                <div class="coin-animation">💰💫✨</div>
+                <h2 id="collectAmount">+1653.23 USDT</h2>
+                <p>Coins successfully collected!</p>
+              </div>
+            </div>
+
+            <div class="subscription-prompt" id="subscriptionPrompt" data-show="false">
+              <div class="subscription-card">
+                <button class="close-popup" id="closeSubscriptionPopup">&times;</button>
+                <h3>Buy Subscription</h3>
+                <p>Withdrawals unlock after you purchase the Basic subscription.</p>
+                <strong>$19.99</strong>
+                <button class="connect-wallet btn" id="goToSubscription">Go to Subscribe</button>
+                <p class="sub" style="margin-top:12px;">You will be redirected to the secure payment hub.</p>
+              </div>
+            </div>
+
+            <!-- Карусель изображений -->
+            <div class="image-carousel" id="carousel">
+              <img src="https://s3.iimg.su/s/30/gMPdNQ8xhfqlUK2IJ4EM9FQep2U4k60SkbX1JLe7.png" 
+                   alt="Crypto Mining" 
+                   class="carousel-image active" 
+                   id="carouselImage1">
+              <img src="https://s3.iimg.su/s/30/gPziaRHxVuQGFjhcqsmztWsLIC8Bm7kzWL56EdfM.png" 
+                   alt="Blockchain Technology" 
+                   class="carousel-image" 
+                   id="carouselImage2" 
+                   style="display: none;">
+              <img src="https://s3.iimg.su/s/30/gqn2dsTxk2c950WBmcltCzZaK9Bzzaw2EJjSkdWy.png" 
+                   alt="Digital Currency" 
+                   class="carousel-image" 
+                   id="carouselImage3" 
+                   style="display: none;">
+              <div class="carousel-controls">
+                <div class="carousel-dot active" data-image="1"></div>
+                <div class="carousel-dot" data-image="2"></div>
+                <div class="carousel-dot" data-image="3"></div>
+              </div>
+            </div>
+            
+            <div style="margin-top:16px" class="progress"><div id="progBar"></div></div>
+            <div id="rateError" class="error-notice" data-i18n="rate_error">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              </svg>
+              To change mining rate, please upgrade your tariff plan. Basic plan is limited to 0.5-1.5 USDT/min.
+            </div>
+            <p class="sub" style="margin-top:10px" data-i18n="balance_info">The balance grows in Basic mode at a random rate from 0.5 to 1.5 USDT per minute. You can connect a maximum of 2 devices.</p>
+          </section>
+
+          <aside class="card settings">
+            <h3 style="margin:0 0 6px" data-i18n="session_settings">Session settings</h3>
+            <div class="field">
+              <label for="minRate" data-i18n="min_rate">Min rate (USDT/min)</label>
+              <input id="minRate" class="input" type="number" min="0" step="0.1" value="0.5" readonly />
+            </div>
+            <div class="field">
+              <label for="maxRate" data-i18n="max_rate">Max rate (USDT/min)</label>
+              <input id="maxRate" class="input" type="number" min="0" step="0.1" value="1.5" readonly />
+            </div>
+            <div class="row">
+              <button class="connect-wallet btn" id="applyRate" disabled data-i18n="apply">Apply</button>
+            </div>
+            <div class="notice" data-i18n="upgrade_notice">To increase mining speed, switch to a different tariff plan.</div>
+            
+            <!-- Новый раздел AI Mining Session -->
+            <div class="ai-mining-container">
+              <div class="ai-mining-header">
+                <div class="ai-mining-icon">
+                  <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/>
+                  </svg>
+                </div>
+                <div class="ai-mining-title">AI Mining Session</div>
+              </div>
+              
+              <div class="ai-mining-stats">
+                <div class="ai-stat">
+                  <div class="ai-stat-label">Hash Rate</div>
+                  <div class="ai-stat-value" id="aiHashRate">125.4 TH/s</div>
+                </div>
+                <div class="ai-stat">
+                  <div class="ai-stat-label">Difficulty</div>
+                  <div class="ai-stat-value" id="aiDifficulty">36.84T</div>
+                </div>
+                <div class="ai-stat">
+                  <div class="ai-stat-label">Blocks Found</div>
+                  <div class="ai-stat-value" id="aiBlocks">3</div>
+                </div>
+                <div class="ai-stat">
+                  <div class="ai-stat-label">Efficiency</div>
+                  <div class="ai-stat-value" id="aiEfficiency">98.7%</div>
+                </div>
+              </div>
+              
+              <div class="ai-mining-log" id="aiMiningLog">
+                <!-- Лог будет заполняться JavaScript -->
+              </div>
+              
+              <div class="hash-visualization" id="hashVisualization">
+                <!-- Визуализация хешей -->
+              </div>
+              
+              <div class="mining-algorithm">Algorithm: SHA-256 • Network: USDT-TRC20</div>
+              
+              <div class="ai-mining-controls">
+                <button class="ai-control-btn" id="aiOptimize">Optimize AI</button>
+                <button class="ai-control-btn primary" id="aiBoost">Boost Hashrate</button>
+                <button class="ai-control-btn" id="aiAnalyze">Analyze</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Контент вкладки Top Miners -->
+      <div class="tab-content" id="minersTab">
+        <div class="card">
+          <h3>
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5-9h10v2H7z"/>
+            </svg>
+            Top Miners of the Week
+          </h3>
+          <p class="sub">The top 10 miners receive special prizes. Only miners with a subscription can enter the rankings.</p>
+          
+          <table class="miners-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Miner</th>
+                <th>Balance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="minersList">
+              <!-- Список майнеров будет заполнен JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Контент вкладки Coins -->
+      <div class="tab-content" id="coinsTab">
+        <div class="card">
+          <h3>
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+            </svg>
+            Available Coins
+          </h3>
+          <p class="sub">Choose which cryptocurrency to mine. Some coins require a Pro Plan to unlock.</p>
+          
+          <div class="coins-grid">
+            <div class="coin-card active" data-coin="USDT">
+              <div class="coin-logo fallback">USDT</div>
+              <div class="coin-name">USDT</div>
+              <div class="sub">Available for Basic Plan</div>
+            </div>
+            
+            <div class="coin-card locked" data-coin="BTC">
+              <div class="coin-logo fallback">BTC</div>
+              <div class="coin-name">Bitcoin (BTC)</div>
+              <div class="sub">Available in Pro Plan</div>
+            </div>
+            
+            <div class="coin-card locked" data-coin="BNB">
+              <div class="coin-logo fallback">BNB</div>
+              <div class="coin-name">BNB</div>
+              <div class="sub">Available in Pro Plan</div>
+            </div>
+            
+            <div class="coin-card locked" data-coin="ETH">
+              <div class="coin-logo fallback">ETH</div>
+              <div class="coin-name">Ethereum (ETH)</div>
+              <div class="sub">Available in PRO Plan</div>
+            </div>
+            
+            <div class="coin-card locked" data-coin="ADA">
+              <div class="coin-logo fallback">ADA</div>
+              <div class="coin-name">Cardano (ADA)</div>
+              <div class="sub">Available in VIP Plan</div>
+            </div>
+            
+            <div class="coin-card locked" data-coin="DOT">
+              <div class="coin-logo fallback">DOT</div>
+              <div class="coin-name">Polkadot (DOT)</div>
+              <div class="sub">Available in VIP Plan</div>
+            </div>
+          </div>
+          
+          <div class="notice">
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+            </svg>
+            Only USDT is available for Basic Plan. Upgrade to unlock more coins!
+          </div>
+        </div>
+      </div>
+
+      <!-- Контент вкладки Мои Фермы -->
+      <div class="tab-content" id="farmsTab">
+        <div class="card">
+          <h3>
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+            </svg>
+            My Farms
+          </h3>
+          <p class="sub">Manage your mining farms. Upgrade to unlock more powerful farms!</p>
+          
+          <div class="farms-grid">
+            <div class="farm-card">
+              <div class="farm-image-container">
+                <img src="https://s3.iimg.su/s/30/gTkhKZ2xLOBPTzDBDp4MlukeiBKudLF3Q8P1Xu9H.png" alt="Free Farm" class="farm-image">
+              </div>
+              <div class="farm-name">FREE</div>
+              <div class="farm-price">$0</div>
+              <ul class="farm-features">
+                <li>0.5-1.5 USDT/min mining rate</li>
+                <li>Energy limit: 70 USDT</li>
+                <li>Basic support</li>
+              </ul>
+              <button class="farm-btn" id="freeFarmBtn">Active</button>
+              <button class="energy-btn" id="freeEnergyBtn">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M13 3v10h8V3h-8zM3 21h8v-6H3v6zM3 13h8V3H3v10z"/>
+                </svg>
+                +0.01% Energy
+              </button>
+            </div>
+            
+            <div class="farm-card locked">
+              <div class="farm-image-container">
+                <img src="https://s3.iimg.su/s/30/gkVIcydx8RT9ni6avvYAAfZ3HzvggXo4agzJbOAm.png" alt="Basic Farm" class="farm-image">
+              </div>
+              <div class="farm-name">BASIC</div>
+              <div class="farm-price">$19.99</div>
+              <ul class="farm-features">
+                <li>5-7 USDT/min mining rate</li>
+                <li>2 devices max</li>
+                <li>Withdraw from 100$</li>
+                <li>Basic support</li>
+              </ul>
+              <button class="farm-btn locked">Buy Subscription</button>
+            </div>
+            
+            <div class="farm-card locked">
+              <div class="farm-image-container">
+                <img src="https://s3.iimg.su/s/30/gbQLUrIxgNFeWR7HUFoydvBGXm2CR5cgiKNMmMwC.png" alt="Pro Farm" class="farm-image">
+              </div>
+              <div class="farm-name">PRO</div>
+              <div class="farm-price">$49.99</div>
+              <ul class="farm-features">
+                <li>10-15 USDT/min mining rate</li>
+                <li>5 devices max</li>
+                <li>Withdraw from 50$</li>
+                <li>Priority support</li>
+              </ul>
+              <button class="farm-btn locked">Buy Subscription</button>
+            </div>
+            
+            <div class="farm-card locked">
+              <div class="farm-image-container">
+                <img src="https://s3.iimg.su/s/30/gYdFyPTxKkV9nliZHluq27fndwowE6LiMYt2WyK2.png" alt="VIP Farm" class="farm-image">
+              </div>
+              <div class="farm-name">VIP</div>
+              <div class="farm-price">$99.99</div>
+              <ul class="farm-features">
+                <li>20-30 USDT/min mining rate</li>
+                <li>Unlimited devices</li>
+                <li>Withdraw any amount</li>
+                <li>24/7 dedicated support</li>
+              </ul>
+              <button class="farm-btn locked">Buy Subscription</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Контент вкладки Subscribe -->
+      <div class="tab-content" id="subscribeTab">
+        <div class="card">
+          <h3>
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+            </svg>
+            Upgrade Your Plan
+          </h3>
+          <p class="sub">Choose the perfect subscription plan to maximize your mining potential!</p>
+          
+          <div class="plan-grid">
+            <div class="plan-card basic">
+              <div class="plan-name" data-i18n="basic_plan">BASIC</div>
+              <div class="plan-price">$19.99</div>
+              <ul class="plan-features">
+                <li data-i18n="basic_feature1">5-7 USDT/min mining rate</li>
+                <li data-i18n="basic_feature2">2 devices max</li>
+                <li data-i18n="basic_feature3">Withdraw from 100$</li>
+                <li data-i18n="basic_feature4">Basic support</li>
+              </ul>
+              <button class="subscribe-btn" data-plan="basic" data-i18n="subscribe_now">Subscribe Now</button>
+            </div>
+            
+            <div class="plan-card pro">
+              <div class="plan-name" data-i18n="pro_plan">PRO</div>
+              <div class="plan-price">$49.99</div>
+              <ul class="plan-features">
+                <li data-i18n="pro_feature1">10-15 USDT/min mining rate</li>
+                <li data-i18n="pro_feature2">5 devices max</li>
+                <li data-i18n="pro_feature3">Withdraw from 50$</li>
+                <li data-i18n="pro_feature4">Priority support</li>
+              </ul>
+              <button class="subscribe-btn" data-plan="pro" data-i18n="subscribe_now">Subscribe Now</button>
+            </div>
+            
+            <div class="plan-card vip">
+              <div class="plan-name" data-i18n="vip_plan">VIP</div>
+              <div class="plan-price">$99.99</div>
+              <ul class="plan-features">
+                <li data-i18n="vip_feature1">20-30 USDT/min mining rate</li>
+                <li data-i18n="vip_feature2">Unlimited devices</li>
+                <li data-i18n="vip_feature3">Withdraw any amount</li>
+                <li data-i18n="vip_feature4">24/7 dedicated support</li>
+              </ul>
+              <button class="subscribe-btn" data-plan="vip" data-i18n="subscribe_now">Subscribe Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+</main>
+
+    <footer class="footer">© GoMining • <span data-i18n="rights">All rights reserved</span></footer>
+    <div class="badge-demo" data-i18n="basic_mode">FREE MODE</div>
+  </div>
+
+  <!-- Modals -->
+  <dialog id="withdrawModal">
+    <div class="modalHead">
+      <strong data-i18n="withdraw_funds">Withdraw funds</strong>
+      <button class="btn secondary" id="closeWithdraw" data-i18n="close">Close</button>
+    </div>
+    <div class="modalBody">
+      <div class="notice" data-i18n="withdraw_notice">💡 Basic mode: Withdrawals are available if the balance exceeds $100</div>
+      <div class="field">
+        <label for="withdrawAmount" data-i18n="amount">Amount ($)</label>
+        <input id="withdrawAmount" class="input" type="number" min="1" step="0.01" placeholder="e.g., 100" />
+      </div>
+      <div class="field">
+        <label for="withdrawAddress" data-i18n="wallet_address">Wallet address</label>
+        <input id="withdrawAddress" class="input" placeholder="Your address" />
+      </div>
+      <div class="row">
+        <button class="conect-wallet">connect</button>
+        <button class="btn danger" id="clearWithdraw" data-i18n="clear">Clear</button>
+      </div>
+      <div id="withdrawResult" class="sub"></div>
+    </div>
+  </dialog>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Элементы интерфейса
+  const authScreen = document.getElementById('authScreen');
+  const appScreen = document.getElementById('appScreen');
+  const registerForm = document.getElementById('registerForm');
+  const balanceElement = document.getElementById('balance');
+  const toggleMiningBtn = document.getElementById('toggleMining');
+  const collectCoinsBtn = document.getElementById('collectCoins');
+  const rateLabel = document.getElementById('rateLabel');
+  const sessionTimeElement = document.getElementById('sessionTime');
+  const energyFill = document.getElementById('energyFill');
+  const energyPercent = document.getElementById('energyPercent');
+  const energyText = document.getElementById('energyText');
+  
+  // Переменные состояния
+  let isLoggedIn = false;
+  let isMining = false;
+  let miningInterval;
+  let sessionStartTime = 0;
+  let currentBalance = 0;
+  let currentRate = 0;
+  let energy = 100;
+  let collectedBalance = 0; // Новая переменная для хранения собранной суммы
+  
+  // Проверяем, есть ли данные пользователя в localStorage
+  const userData = localStorage.getItem('gomining_user');
+  if (userData) {
+    // Пользователь уже зарегистрирован - показываем приложение
+    loginUser(JSON.parse(userData));
+  } else {
+    // Показываем форму регистрации
+    showAuthScreen();
+  }
+  
+  // Обработчик формы регистрации
+  registerForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+    const confirmPassword = document.getElementById('regConfirm').value;
+    const username = document.getElementById('regUsername').value;
+    const terms = document.getElementById('regTerms').checked;
+    
+    // Простая валидация
+    if (password !== confirmPassword) {
+      alert('Passwords do not match!');
+      return;
+    }
+    
+    if (!terms) {
+      alert('You must agree to the Terms of Service');
+      return;
+    }
+    
+    // Создаем объект пользователя
+    const user = {
+      email,
+      username,
+      balance: 0,
+      collectedBalance: 0, // Добавляем сохранение собранной суммы
+      registrationDate: new Date().toISOString()
+    };
+    
+    // Сохраняем в localStorage
+    localStorage.setItem('gomining_user', JSON.stringify(user));
+    
+    // Входим в систему (без показа модального окна бонуса)
+    loginUser(user);
+  });
+  
+  // Функция входа пользователя
+  function loginUser(user) {
+    isLoggedIn = true;
+    currentBalance = user.balance || 0;
+    collectedBalance = user.collectedBalance || 0; // Восстанавливаем собранную сумму
+    
+    // Обновляем интерфейс
+    document.getElementById('displayName').textContent = user.username;
+    updateBalance();
+    
+    // Показываем приложение, скрываем форму регистрации
+    showAppScreen();
+    
+    // Автоматически запускаем майнинг
+    startMining();
+  }
+  
+  // Показать экран авторизации
+  function showAuthScreen() {
+    authScreen.style.display = 'flex';
+    appScreen.style.display = 'none';
+  }
+  
+  // Показать основное приложение
+  function showAppScreen() {
+    authScreen.style.display = 'none';
+    appScreen.style.display = 'block';
+  }
+  
+  // Обновить баланс
+  function updateBalance() {
+    const totalBalance = currentBalance + collectedBalance; // Общая сумма = текущий баланс + собранный
+    balanceElement.innerHTML = `<span class="balance-symbol">$</span>${totalBalance.toFixed(2)}`;
+    document.getElementById('usdtBalance').textContent = `${totalBalance.toFixed(2)} USDT`;
+    document.getElementById('withdrawBalance').textContent = `$${totalBalance.toFixed(2)}`;
+    document.getElementById('collectWithdrawAmount').textContent = `$${totalBalance.toFixed(2)}`;
+    
+    // Обновляем текст кнопки сбора
+    collectCoinsBtn.innerHTML = `
+      <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+      </svg>
+      Collect Coins (${currentBalance.toFixed(2)} USDT)
+    `;
+    
+    // Включаем/выключаем кнопку сбора в зависимости от текущего баланса
+    collectCoinsBtn.disabled = currentBalance <= 0;
+  }
+  
+  // Запустить майнинг
+  function startMining() {
+    if (isMining) return;
+    
+    isMining = true;
+    sessionStartTime = Date.now();
+    toggleMiningBtn.innerHTML = `
+      <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+      </svg>
+      Pause
+    `;
+    
+    // Генерируем случайную скорость майнинга
+    currentRate = 0.5 + Math.random() * 1.0; // 0.5 - 1.5 USDT/min
+    rateLabel.textContent = `${currentRate.toFixed(2)} USDT/min`;
+    
+    // Запускаем интервал майнинга
+    miningInterval = setInterval(function() {
+      if (energy > 0) {
+        // Добавляем монеты в зависимости от скорости
+        const coinsPerSecond = currentRate / 60;
+        currentBalance += coinsPerSecond;
+        
+        // Уменьшаем энергию
+        energy = Math.max(0, energy - 0.01);
+        
+        // Обновляем интерфейс
+        updateBalance();
+        updateEnergyDisplay();
+        updateSessionTime();
+        
+        // Сохраняем прогресс
+        saveProgress();
+      } else {
+        // Энергия закончилась
+        pauseMining();
+        document.getElementById('energyLimitNotice').style.display = 'block';
+      }
+    }, 1000);
+    
+    // Запускаем AI майнинг лог
+    startAIMiningLog();
+  }
+  
+  // Приостановить майнинг
+  function pauseMining() {
+    if (!isMining) return;
+    
+    isMining = false;
+    clearInterval(miningInterval);
+    toggleMiningBtn.innerHTML = `
+      <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+      Resume
+    `;
+  }
+  
+  // Переключить майнинг (пауза/возобновить)
+  toggleMiningBtn.addEventListener('click', function() {
+    if (isMining) {
+      pauseMining();
+    } else {
+      startMining();
+    }
+  });
+  
+  // Сбор монет
+  collectCoinsBtn.addEventListener('click', function() {
+    if (currentBalance <= 0) return;
+    
+    // Добавляем текущий баланс к собранной сумме
+    collectedBalance += currentBalance;
+    
+    // Показываем попап сбора
+    const collectPopup = document.getElementById('collectPopup');
+    const collectAmount = document.getElementById('collectAmount');
+    collectAmount.textContent = `+${currentBalance.toFixed(2)} USDT`;
+    collectPopup.style.display = 'flex';
+    
+    // Сбрасываем текущий баланс, но сохраняем общую сумму
+    currentBalance = 0;
+    updateBalance();
+    
+    // Сохраняем прогресс
+    saveProgress();
+    
+    // Скрываем попап через 3 секунды
+    setTimeout(function() {
+      collectPopup.style.display = 'none';
+    }, 3000);
+  });
+  
+  // Обновить отображение энергии
+  function updateEnergyDisplay() {
+    energyFill.style.width = `${energy}%`;
+    energyPercent.textContent = `${energy.toFixed(1)}%`;
+    energyText.textContent = `${energy.toFixed(1)}%`;
+  }
+  
+  // Обновить время сессии
+  function updateSessionTime() {
+    const elapsedSeconds = Math.floor((Date.now() - sessionStartTime) / 1000);
+    const hours = Math.floor(elapsedSeconds / 3600);
+    const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+    const seconds = elapsedSeconds % 60;
+    
+    sessionTimeElement.textContent = 
+      `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  }
+  
+  // Сохранить прогресс
+  function saveProgress() {
+    const userData = JSON.parse(localStorage.getItem('gomining_user') || '{}');
+    userData.balance = currentBalance;
+    userData.collectedBalance = collectedBalance; // Сохраняем собранную сумму
+    localStorage.setItem('gomining_user', JSON.stringify(userData));
+  }
+  
+  // AI майнинг лог
+  function startAIMiningLog() {
+    const logEntries = [
+      "AI initialized mining session",
+      "Hashrate optimized to 125.4 TH/s",
+      "Block difficulty adjusted to 36.84T",
+      "Mining efficiency at 98.7%",
+      "New block found!",
+      "Transaction pool synchronized",
+      "Network latency optimized"
+    ];
+    
+    const logElement = document.getElementById('aiMiningLog');
+    let entryIndex = 0;
+    
+    setInterval(function() {
+      if (!isMining) return;
+      
+      const timestamp = new Date().toLocaleTimeString();
+      const entry = logEntries[entryIndex % logEntries.length];
+      const logClass = entryIndex % 4 === 0 ? "log-success" : 
+                      entryIndex % 7 === 0 ? "log-warning" : "log-info";
+      
+      const logEntry = document.createElement('div');
+      logEntry.className = `log-entry ${logClass}`;
+      logEntry.innerHTML = `<span class="log-time">[${timestamp}]</span> <span class="${logClass}">${entry}</span>`;
+      
+      logElement.appendChild(logEntry);
+      logElement.scrollTop = logElement.scrollHeight;
+      
+      entryIndex++;
+    }, 5000);
+  }
+  
+  // Восстановление энергии со временем
+  setInterval(function() {
+    if (!isMining && energy < 100) {
+      energy = Math.min(100, energy + 0.05);
+      updateEnergyDisplay();
+    }
+  }, 30000); // Восстанавливаем энергию каждые 30 секунд
+  
+  // Инициализация вкладок
+  const tabs = document.querySelectorAll('.tab[data-tab]');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', function() {
+      const tabName = this.getAttribute('data-tab');
+      
+      // Активируем выбранную вкладку
+      tabs.forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      
+      // Показываем соответствующий контент
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(`${tabName}Tab`).classList.add('active');
+      
+      // Закрываем боковое меню на мобильных устройствах
+      document.getElementById('sideMenu').classList.remove('open');
+    });
+  });
+  
+  // Обработчики для бокового меню
+  document.getElementById('menuToggle').addEventListener('click', function() {
+    document.getElementById('sideMenu').classList.add('open');
+  });
+  
+  document.getElementById('closeMenu').addEventListener('click', function() {
+    document.getElementById('sideMenu').classList.remove('open');
+  });
+  
+  // Обработчики для выдвижной панели профиля
+  document.getElementById('profileTrigger').addEventListener('click', function() {
+    document.getElementById('sidePanel').classList.add('open');
+    document.getElementById('panelOverlay').classList.add('show');
+  });
+  
+  document.getElementById('closePanel').addEventListener('click', function() {
+    document.getElementById('sidePanel').classList.remove('open');
+    document.getElementById('panelOverlay').classList.remove('show');
+  });
+  
+  document.getElementById('panelOverlay').addEventListener('click', function() {
+    document.getElementById('sidePanel').classList.remove('open');
+    this.classList.remove('show');
+  });
+  
+  // Карусель изображений
+  let currentCarouselImage = 1;
+  const carouselImages = document.querySelectorAll('.carousel-image');
+  const carouselDots = document.querySelectorAll('.carousel-dot');
+  
+  function showCarouselImage(index) {
+    carouselImages.forEach(img => img.style.display = 'none');
+    carouselDots.forEach(dot => dot.classList.remove('active'));
+    
+    document.getElementById(`carouselImage${index}`).style.display = 'block';
+    document.querySelector(`.carousel-dot[data-image="${index}"]`).classList.add('active');
+    
+    currentCarouselImage = index;
+  }
+  
+  // Автоматическое переключение карусели
+  setInterval(function() {
+    let nextImage = currentCarouselImage + 1;
+    if (nextImage > 3) nextImage = 1;
+    showCarouselImage(nextImage);
+  }, 5000);
+  
+  // Обработчики для точек карусели
+  carouselDots.forEach(dot => {
+    dot.addEventListener('click', function() {
+      const imageIndex = parseInt(this.getAttribute('data-image'));
+      showCarouselImage(imageIndex);
+    });
+  });
+});
+</script>
+
+</body>
+</html>
